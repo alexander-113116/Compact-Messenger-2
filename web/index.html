@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Messenger">
+<title>Private Messenger</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="lock" class="screen" hidden><div class="card">
+  <h1>Private Messenger</h1>
+  <p id="lockText"></p>
+  <form id="lockForm" autocomplete="off">
+    <input id="lockPass" type="password" placeholder="Passphrase" autocomplete="off">
+    <input id="lockPass2" type="password" placeholder="Repeat passphrase" autocomplete="off" hidden>
+    <label class="row2"><input id="lockRemember" type="checkbox"> Stay unlocked on this device (do not ask again after restarting the browser)</label>
+    <button id="lockBtn" class="on w100">Unlock</button>
+  </form>
+  <p class="err" id="lockErr" role="alert"></p>
+  <p class="nomb"><button id="lockDiag" class="small" type="button">Save diagnostics file</button></p>
+  <p class="nomb"><button id="lockReset" class="small danger" hidden>Forgot passphrase? Erase all local data</button></p>
+</div></div>
+
+<div id="msgr" data-view="left" hidden>
+  <section class="col left">
+    <div class="sec">
+      <div class="sh"><b>Accounts</b><span><button id="btnImport" class="small" title="Choose an account, contact or backup file">Import file...</button> <button id="btnGen" class="small on">Generate</button></span></div>
+      <input id="importIn" type="file" accept=".json,application/json,.txt,text/plain" multiple hidden>
+      <div id="accts"></div>
+      <div id="dropAcct" class="drop" role="button" tabindex="0" title="Click to choose files">Drop an account, contact or backup file here, or click to choose</div>
+    </div>
+    <div class="sec grow">
+      <div class="sh"><b>Contacts</b><span id="net" class="pill">offline</span><span><button id="btnScan" class="small" hidden title="Scan a contact QR code with the camera">Scan</button> <button id="btnAddC" class="small">Add</button></span></div>
+      <div id="contacts"></div>
+    </div>
+    <div class="foot">
+      <button id="btnMeet" class="small">New meeting link</button>
+      <button id="btnCode" class="small">My contact code</button>
+      <button id="btnSet" class="small">Settings</button>
+      <button id="btnLock" class="small">Lock</button>
+    </div>
+  </section>
+  <section class="col mid">
+    <div class="mhd">
+      <button id="btnBack" class="small mobile">Back</button>
+      <div class="t"><b id="cname">No chat selected</b><span id="cstat" class="dim"></span></div>
+      <button id="btnCall" class="small on" hidden>Meeting</button>
+      <button id="btnInfo" class="small mobile" hidden>Info</button>
+    </div>
+    <div id="staleBar" class="nbar" hidden><span>A newer version of this app is available. Reload to use it (an old page can miss messages from new clients).</span><button id="staleBtn" class="small on">Reload now</button></div>
+    <div id="sessBar" class="nbar bad" hidden role="alert"><span id="sessMsg"></span><button id="sessShow" class="small on">Details</button><button id="sessMe" class="small">This is me</button><button id="sessNo" class="small">Dismiss</button></div>
+    <div id="roleBar" class="nbar" hidden><span>This session is online, but another session of this account handles messages, so here you can read but not send. Sync up to bring over what you missed, or make this the main session.</span><button id="roleTake" class="small on">Make this the main session</button><button id="roleSync" class="small">Sync up</button><button id="roleShow" class="small">Sessions</button></div>
+    <div id="saveBar" class="nbar bad" hidden><span id="saveMsg"></span><button id="saveExport" class="small on">Export everything</button></div>
+    <div id="storeBar" class="nbar" hidden><span id="storeMsg"></span><button id="storeFix" class="small on">Keep my data</button><button id="storeBackup" class="small">Back up now</button><button id="storeNo" class="small">Dismiss</button></div>
+    <div id="notiBar" class="nbar" hidden><span>Turn on desktop notifications and the ring for incoming meetings.</span><button id="notiOn" class="small on">Enable</button><button id="notiNo" class="small">Not now</button></div>
+    <div id="log"><div id="empty">Nothing here yet. Generate an account on the left (or drop an exported one), then add a contact by pasting their contact code.</div></div>
+    <div id="xfers"></div>
+    <form class="form" id="form" hidden>
+      <button type="button" id="btnAttach" title="Send a file">File</button>
+      <input id="fileIn" type="file" multiple hidden>
+      <input id="msgIn" type="text" maxlength="4000" placeholder="Message" autocomplete="off">
+      <button class="on">Send</button>
+    </form>
+  </section>
+  <section class="col right"><div class="mhd"><button id="btnBack2" class="small mobile">Back</button><b>Details and connection</b></div><div id="info"></div></section>
+</div>
+
+<div id="room" hidden>
+  <div id="rjoin" class="screen"><div class="card">
+    <h1>Meeting</h1>
+    <p>You were invited to a call. No account needed. Audio, video, chat and files go directly between browsers; the server only helps them connect and relays traffic only if a direct path is impossible.</p>
+    <form id="rjoinForm"><input id="rname" type="text" maxlength="24" placeholder="Your name" autocomplete="off"><button class="on w100">Join meeting</button></form>
+    <p class="err" id="rnote"></p>
+    <p class="dim fs12">Everyone in the meeting can see your IP address and device details (open Inspect to see exactly what).</p>
+  </div></div>
+  <div id="rapp" hidden>
+    <header>
+      <b>Meeting</b><span id="rconn" class="pill">connecting</span>
+      <div id="peerbar"></div>
+      <div class="ctrls">
+        <button id="bMic">Mic</button><button id="bCam">Camera</button><button id="bScr">Share screen</button><button id="bAudio">Audio settings</button>
+        <button id="bLink">Copy link</button><button id="bIns">Inspect</button><button id="bLeave" class="danger">Leave</button><button id="bEnd" class="danger" hidden>End for all</button>
+      </div>
+    </header>
+    <div id="rmain">
+      <section id="stage"><div id="grid"></div></section>
+      <aside id="rside">
+        <div id="rlog"></div>
+        <form class="form" id="rform"><input id="rin" type="text" maxlength="4000" placeholder="Message everyone" autocomplete="off"><button class="on">Send</button></form>
+        <div id="rdrop">Drop files anywhere, or <label>browse<input id="rfile" type="file" multiple hidden></label></div>
+        <div id="rxfers"></div>
+      </aside>
+    </div>
+    <div id="rinspect" hidden><div class="dhd"><span>Inspect everyone</span><span><button class="small" id="rinsCopy">Copy telemetry</button> <button class="small" id="rinsClose">Close</button></span></div><div id="rinsbody"></div></div>
+  </div>
+</div>
+
+<div id="modals"></div>
+<div id="toasts"></div>
+<div id="dropveil" hidden>Drop to send</div>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body></html>

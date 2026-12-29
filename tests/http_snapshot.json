@@ -1,0 +1,120 @@
+{
+ "/": {
+  "headers": {
+   "cache-control": "no-cache",
+   "content-length": "287896",
+   "content-security-policy": "default-src 'none'; script-src 'sha256-7aoHa88DkptW8UiOxPHpdbqJncqzgsCEC/zVZhGsVMc='; style-src 'sha256-FlFFKmPXb2EoiXlmksnNcA6bThzCzmQjKLABZXxSbbY='; connect-src 'self' ws://testserver; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+   "content-type": "text/html; charset=utf-8",
+   "cross-origin-opener-policy": "same-origin",
+   "cross-origin-resource-policy": "same-origin",
+   "permissions-policy": "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()",
+   "referrer-policy": "no-referrer",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY"
+  },
+  "sha256": "472cab6a64f2efdca48c990b8ede0803b43d29ceb3addca238887846d5df784a",
+  "status": 200
+ },
+ "/docs": {
+  "headers": {
+   "content-length": "9",
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "sha256": "e3ebaa16dd9d9b9fc107c42183fb6cf9d22927e1af03dbbdfa0ccc38e4e4ac31",
+  "status": 404
+ },
+ "/icon-192.png": {
+  "headers": {
+   "cache-control": "public, max-age=86400",
+   "content-length": "740",
+   "content-type": "image/png"
+  },
+  "sha256": "a17d1e044873a3f98ac4805dc1d248670c35275312e52e7f0af6df20143c2b45",
+  "status": 200
+ },
+ "/icon-512.png": {
+  "headers": {
+   "cache-control": "public, max-age=86400",
+   "content-length": "2808",
+   "content-type": "image/png"
+  },
+  "sha256": "b5445d6673eb59917327ec59aa628110ca4efc2f5be00e7e8c9cdff682f1acfb",
+  "status": 200
+ },
+ "/icon-64.png": {
+  "headers": {
+   "content-length": "9",
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "sha256": "e3ebaa16dd9d9b9fc107c42183fb6cf9d22927e1af03dbbdfa0ccc38e4e4ac31",
+  "status": 404
+ },
+ "/icon.svg": {
+  "headers": {
+   "cache-control": "public, max-age=86400",
+   "content-length": "220",
+   "content-type": "image/svg+xml"
+  },
+  "sha256": "78514f458b6e4f7c5d391e9a66216857970c19250d3439e0220f5f71fc0bf5f2",
+  "status": 200
+ },
+ "/manifest.webmanifest": {
+  "headers": {
+   "cache-control": "no-cache",
+   "content-length": "432",
+   "content-type": "application/manifest+json"
+  },
+  "sha256": "a3a8fbe46a7da65c806bac815d2d135b93a57de9cb173fc9ea11bf8dd398b217",
+  "status": 200
+ },
+ "/no-such-page": {
+  "headers": {
+   "content-length": "9",
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "sha256": "e3ebaa16dd9d9b9fc107c42183fb6cf9d22927e1af03dbbdfa0ccc38e4e4ac31",
+  "status": 404
+ },
+ "/openapi.json": {
+  "headers": {
+   "content-length": "9",
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "sha256": "e3ebaa16dd9d9b9fc107c42183fb6cf9d22927e1af03dbbdfa0ccc38e4e4ac31",
+  "status": 404
+ },
+ "/r/aaaaaaaaaaaaaaaaaaaaaa": {
+  "headers": {
+   "cache-control": "no-cache",
+   "content-length": "287896",
+   "content-security-policy": "default-src 'none'; script-src 'sha256-7aoHa88DkptW8UiOxPHpdbqJncqzgsCEC/zVZhGsVMc='; style-src 'sha256-FlFFKmPXb2EoiXlmksnNcA6bThzCzmQjKLABZXxSbbY='; connect-src 'self' ws://testserver; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+   "content-type": "text/html; charset=utf-8",
+   "cross-origin-opener-policy": "same-origin",
+   "cross-origin-resource-policy": "same-origin",
+   "permissions-policy": "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()",
+   "referrer-policy": "no-referrer",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "DENY"
+  },
+  "sha256": "472cab6a64f2efdca48c990b8ede0803b43d29ceb3addca238887846d5df784a",
+  "status": 200
+ },
+ "/r/short": {
+  "headers": {
+   "content-length": "9",
+   "content-type": "text/plain; charset=utf-8"
+  },
+  "sha256": "e3ebaa16dd9d9b9fc107c42183fb6cf9d22927e1af03dbbdfa0ccc38e4e4ac31",
+  "status": 404
+ },
+ "/sw.js": {
+  "headers": {
+   "cache-control": "no-cache",
+   "content-length": "3424",
+   "content-type": "text/javascript; charset=utf-8",
+   "service-worker-allowed": "/"
+  },
+  "sha256": "a05ebce600696345965b90d5712d78d5950f39c965aea89482fd65088d31d33b",
+  "status": 200
+ }
+}
