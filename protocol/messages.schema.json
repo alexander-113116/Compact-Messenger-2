@@ -1,0 +1,859 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Client-server messages",
+ "$defs": {
+  "fromServer": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "challenge"
+      },
+      "nonce": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "nonce"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "error"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "reason"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ready"
+      },
+      "id": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$"
+      },
+      "sess": {
+       "type": "string"
+      },
+      "main": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type",
+      "id",
+      "sess",
+      "main"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "replaced"
+      },
+      "max": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "type",
+      "max"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "queued"
+      },
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "from": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+         },
+         "mid": {
+          "type": "string"
+         },
+         "blob": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "from",
+         "mid",
+         "blob"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "type",
+      "items"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "sessions"
+      },
+      "me": {
+       "type": "string"
+      },
+      "main": {
+       "type": "string"
+      },
+      "list": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "since": {
+          "type": "integer"
+         },
+         "seen": {
+          "type": "integer"
+         },
+         "info": {
+          "type": "object"
+         },
+         "ua": {
+          "type": "string"
+         },
+         "lang": {
+          "type": "string"
+         },
+         "tls": {
+          "type": "boolean"
+         },
+         "ip": {
+          "type": "string"
+         },
+         "port": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "id",
+         "since",
+         "seen",
+         "info",
+         "ua",
+         "lang",
+         "tls"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "why": {
+       "enum": [
+        "joined",
+        "info",
+        "main",
+        "left"
+       ]
+      },
+      "max": {
+       "type": "integer"
+      },
+      "policy": {
+       "enum": [
+        "newest",
+        "oldest"
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "me",
+      "main",
+      "list",
+      "why",
+      "max",
+      "policy"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "online"
+      },
+      "ids": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "ids"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "presence"
+      },
+      "id": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$"
+      },
+      "online": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type",
+      "id",
+      "online"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "secondary"
+      },
+      "refused": {
+       "type": "string"
+      },
+      "main": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "refused",
+      "main"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "main-ok"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ssignal"
+      },
+      "from": {
+       "type": "string"
+      },
+      "data": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "type",
+      "from",
+      "data"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ssignal-fail"
+      },
+      "to": {},
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "to",
+      "reason"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "signal"
+      },
+      "from": {
+       "type": "string"
+      },
+      "data": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "type",
+      "from",
+      "data"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "undeliverable"
+      },
+      "to": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "to"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "queue-ok"
+      },
+      "mid": {
+       "type": "string"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "mid",
+      "reason"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "queue-full"
+      },
+      "mid": {
+       "type": "string"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "mid",
+      "reason"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "push-result"
+      },
+      "result": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "result"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "qack"
+      },
+      "from": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{32}$"
+      },
+      "mids": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "from",
+      "mids"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "room"
+      },
+      "id": {
+       "type": "string"
+      },
+      "host": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "id",
+      "host"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "welcome"
+      },
+      "id": {
+       "type": "string"
+      },
+      "peers": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "id",
+      "peers"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "peer-joined"
+      },
+      "id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "peer-left"
+      },
+      "id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "host-ok"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ended"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "fromClient": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "auth"
+      },
+      "pub": {
+       "type": "string"
+      },
+      "sig": {
+       "type": "string"
+      },
+      "build": {
+       "type": "string"
+      },
+      "info": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "type",
+      "pub",
+      "sig"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "watch"
+      },
+      "ids": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "ids"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "sess-info"
+      },
+      "info": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "type",
+      "info"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "take-main"
+      }
+     },
+     "required": [
+      "type"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "ssignal"
+      },
+      "to": {
+       "type": "string"
+      },
+      "data": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "type",
+      "to",
+      "data"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "signal"
+      },
+      "to": {
+       "type": "string"
+      },
+      "data": {
+       "type": "object"
+      }
+     },
+     "required": [
+      "type",
+      "to",
+      "data"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "queue"
+      },
+      "to": {
+       "type": "string"
+      },
+      "mid": {
+       "type": "string"
+      },
+      "blob": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "to",
+      "mid",
+      "blob"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "qack"
+      },
+      "to": {
+       "type": "string"
+      },
+      "mids": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "to",
+      "mids"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "wake"
+      },
+      "to": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "to"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "push-sub"
+      },
+      "endpoint": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "endpoint"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "push-unsub"
+      }
+     },
+     "required": [
+      "type"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "push-test"
+      }
+     },
+     "required": [
+      "type"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "create-room"
+      }
+     },
+     "required": [
+      "type"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "host"
+      },
+      "key": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "key"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "end"
+      }
+     },
+     "required": [
+      "type"
+     ]
+    }
+   ]
+  },
+  "config": {
+   "type": "object",
+   "properties": {
+    "iceServers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "urls": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ]
+       },
+       "username": {
+        "type": "string"
+       },
+       "credential": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "urls"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "maxPeers": {
+     "type": "integer"
+    },
+    "queue": {
+     "type": "integer"
+    },
+    "vapid": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    },
+    "build": {
+     "type": "string"
+    },
+    "maxSessions": {
+     "type": "integer"
+    },
+    "mainSession": {
+     "enum": [
+      "newest",
+      "oldest"
+     ]
+    },
+    "sync": {
+     "type": "boolean"
+    },
+    "sessionIp": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "iceServers",
+    "maxPeers",
+    "queue",
+    "vapid",
+    "version",
+    "build",
+    "maxSessions",
+    "mainSession",
+    "sync",
+    "sessionIp"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

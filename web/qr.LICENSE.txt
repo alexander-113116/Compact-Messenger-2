@@ -1,0 +1,2 @@
+qr.js: QR code generator, MIT licence, (c) 2009 Kazuhiko Arase, https://github.com/kazuhikoarase/qrcode-generator (comments stripped).
+'QR code' is a registered trademark of DENSO WAVE INCORPORATED.
