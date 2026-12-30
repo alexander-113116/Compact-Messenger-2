@@ -14,3 +14,4 @@ Also read [../AGENTS.md](../AGENTS.md).
 - The default user data folder is next to the exe. It holds the vault (the account keys), and an install under
   `Program Files` cannot write there. Choose a folder under `%LOCALAPPDATA%`.
 - The server has no `/favicon.ico`. It serves `/icon.svg` and `/icon-192.png`.
+- Settings should include: Server address, A checkbox to choose between application default mode and system tray mode, An option to skip certificate validation or enable certificate warnings and your suggestions.

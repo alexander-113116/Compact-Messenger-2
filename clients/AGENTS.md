@@ -3,7 +3,7 @@
 | Folder | Stack |
 |---|---|
 | `windows/` | C++ Win32 + WebView2 |
-| `linux/` | C + GTK4 + webkitgtk-6.0 |
+| `linux/` | C + GTK + webkitgtk |
 | `android/` | Kotlin + Android WebView |
 | `ios/` | Swift + WKWebView |
 
@@ -50,6 +50,7 @@ Check every item on a real device or the oldest supported OS. The listed gaps ar
 
 Not designed. Constraints from the current server:
 
+- Keep general web-browser notifications alongside platform-specific notifications. It is acceptable for a message notification to be delivered through multiple notification mechanisms in parallel.
 - Today it only does VAPID Web Push to an allow-list of endpoints (`server/push.py`). FCM and APNs tokens need new
   messages and credentials.
 - The page owns the authenticated WebSocket, so the shell hands the token to the page over the bridge.

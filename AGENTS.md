@@ -33,7 +33,7 @@ python3 messenger.py -p 8443     # keep this entry point working: existing servi
 
 - The server keeps no messages, contacts, files or history, on disk or in a database. Presence, rooms, queue and push
   subscriptions stay in RAM.
-- Never log message content, keys, IP addresses, push tokens or room links.
+- Never log message content, keys, IP addresses, push tokens or room links in normal mode. Verbose mode is exempt from this restriction.
 - Push wake-ups carry no message text, sender or other content.
 - `protocol/` is what other clients build against:
   - Client-server message or `/api/config` changes go in `messages.schema.json`. Tests validate WebSocket traffic against it.
