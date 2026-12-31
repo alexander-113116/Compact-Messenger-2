@@ -31,20 +31,26 @@ it is what `tests/conftest.py` validates against.
 ### `protocol/README.md` becomes an index
 
 It keeps the list of documents and gains one link per capability. Its Identity, HTTP, WebSocket and signalling sections
-are removed, as the specs cover them. The links point to `openspec/specs/`, which is empty until the specs are synced,
-so the specs are synced as part of this change and the README is edited after that. Linking into the change folder was
-rejected, because archiving moves it.
+are removed, as the specs cover them. The links point to `openspec/specs/`, which is empty until the change is archived,
+so the README is edited right after archiving, as a follow-up listed in `tasks.md`. Syncing the specs early was rejected,
+because later corrections would need syncing again. Linking into the change folder was rejected, because archiving moves it.
 
-### A rule in `AGENTS.md` keeps the specs current
+### Rules in `AGENTS.md` keep the specs current
 
-One line under the `protocol/` rules: a change to client-server behaviour updates the matching spec through an OpenSpec
-change. Without it, the existing rules only ask for the schema to be updated.
+Two lines under the `protocol/` rules: a change to client-server behaviour updates the matching spec, and a code/spec
+mismatch is raised rather than resolved in the code's favour. Without the first, the existing rules only ask for the
+schema to be updated. Without the second, "the code wins" would let a regression rewrite a spec.
+
+The process depends on the risk: an OpenSpec change for new messages, permission or security changes and breaking
+changes, a direct spec edit otherwise. Requiring an OpenSpec change every time was rejected as too heavy for small
+changes. Always editing directly was rejected because risky changes would get no proposal to review.
 
 ### Tests record the specs' scenarios as current behaviour
 
 Extend `tests/test_ws.py` and `tests/test_http.py` for server scenarios that have no test. Where a limit is too large to
 reach in a test (rooms, queue total), shorten it through a fixture in `tests/conftest.py`, the only place that knows where
-server code lives. A test that disagrees with a spec means the spec is corrected, not the server.
+server code lives. These specs record existing behaviour, so a test that disagrees with one is reported to the user and
+the spec is corrected, not the server.
 
 Making timeouts configurable in `server/` was rejected: this change does not touch the server.
 
@@ -55,7 +61,7 @@ limit removes the main session under `oldest`. A later change can alter either w
 
 ## Risks / Trade-offs
 
-- [A spec turns an accident into a promise] → The known quirks are listed above for review before the specs are synced.
+- [A spec turns an accident into a promise] → The known quirks are listed above for review before archiving.
 - [Client behaviour scenarios stay untested] → They are checked by reading `web/app.js`; no test will catch a regression.
 - [The 15 s authentication wait and reaper-driven expiry are slow or awkward to test] → Patch them in a test fixture only
   if it stays small; otherwise leave them untested and say so.

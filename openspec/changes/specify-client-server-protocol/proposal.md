@@ -11,7 +11,10 @@ requirements before shells and new features start depending on it.
 
 - Add specs for the current client-server behaviour: `GET /api/config`, `/ws` and `/ws/room/{id}`.
 - Specs describe behaviour and refer to `protocol/messages.schema.json` for message shapes, without copying them.
-- Point `protocol/README.md` to the specs and remove the behaviour text they replace, so it is not maintained twice.
+- After the change is archived, point `protocol/README.md` to the specs and remove the behaviour text they replace, so it
+  is not maintained twice.
+- Add rules to `AGENTS.md`: behaviour changes update the matching spec, through an OpenSpec change for new messages,
+  permission, security and breaking changes and directly otherwise. A code/spec mismatch is raised, not assumed.
 - No change to behaviour of the server or web client. Where a document and the code differ, the code wins.
 
 Out of scope:
@@ -43,4 +46,6 @@ None. `openspec/specs/` is empty.
 
 - `openspec/specs/`: six new specs once the change is archived.
 - `protocol/README.md`: replaced behaviour text becomes links to the specs.
+- `AGENTS.md`: two rules under `protocol/`.
+- `tests/`: new tests for server scenarios that have none.
 - No change to `server/`, `web/`, `protocol/messages.schema.json` or existing test expectations. No new dependencies.
