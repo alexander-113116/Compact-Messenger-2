@@ -54,7 +54,7 @@ or none while the app is visible.
 
 ### Requirement: Testing delivery
 On `push-test` from a main session the server SHALL push to that account's own endpoint, even though it is online, and
-answer `push-result` with a human-readable `result` saying what happened. Clients SHALL treat the text as display only.
+answer `push-result` with a human-readable `result` saying what happened.
 
 #### Scenario: Nothing registered
 - **WHEN** an account without a registration sends `push-test`
