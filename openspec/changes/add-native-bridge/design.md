@@ -83,5 +83,6 @@ Adding a committed browser test was rejected to keep dependencies minimal.
 
 ## Open Questions
 
-- Does the Windows 11 web view show browser notifications on its own? If so, users may see a popup and hear two or three
-  sounds for one message.
+None. Whether the Windows 11 web view shows browser notifications on its own no longer affects the design: the user may
+get alerts from both the web client and the shell, and later work adds options to switch each source on and off. Until
+then the web client's sound settings also control the shell's sound.
