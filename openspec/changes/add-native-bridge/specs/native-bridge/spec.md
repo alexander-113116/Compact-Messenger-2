@@ -2,14 +2,14 @@
 
 ## Purpose
 
-What the web page and a native shell may ask of each other: notifications for messages and meeting invitations, and an
+What the web page asks of a native shell: the system notification sound for messages and meeting invitations, and an
 unread flag on the application icon. The exact API is in `protocol/bridge.md`.
 
 ## ADDED Requirements
 
 ### Requirement: One bridge for every shell
-All shells SHALL offer the same bridge. Calls SHALL be asynchronous and carry only JSON-serialisable values. The bridge
-SHALL offer only the feature query, notifications with their permission and tap report, and the unread flag.
+All shells SHALL accept the same bridge. Messages SHALL go from the page to the shell only, carry only JSON-serialisable
+values and get no answer. The bridge SHALL offer only the notification sound and the unread flag.
 
 #### Scenario: A second platform
 - **WHEN** a shell for another platform implements the bridge
@@ -19,102 +19,75 @@ SHALL offer only the feature query, notifications with their permission and tap 
 - **WHEN** the page uses the bridge
 - **THEN** it has no way to read or change the server address or certificate checks
 
-### Requirement: Feature detection
-The page SHALL find out from the bridge which features the shell provides and use each one separately. It SHALL NOT
-decide from the user agent. Without a bridge, or for a feature the shell lacks, the page SHALL behave as in a plain
-browser.
+### Requirement: The bridge only adds
+The page SHALL keep its own sounds, ringtone, browser notifications and app badge in a shell as in a plain browser, and
+SHALL send bridge messages in addition to them. A shell SHALL ignore messages it does not know or support. Without a
+bridge, the page SHALL behave as in a plain browser.
 
 #### Scenario: Plain browser
 - **WHEN** the page runs without a bridge
-- **THEN** notifications and the app badge work as they did before
+- **THEN** sounds, notifications and the app badge work as they did before
 
-#### Scenario: Shell with only one feature
-- **WHEN** a shell offers the unread flag but no notifications
-- **THEN** the page uses the flag and handles notifications as in a plain browser
+#### Scenario: Both sounds
+- **WHEN** a message arrives in a shell
+- **THEN** the page plays its chime and the shell plays the system notification sound
 
-#### Scenario: Unknown feature
-- **WHEN** the shell lists a feature the page does not know
-- **THEN** the page ignores it
+#### Scenario: Shell with only the flag
+- **WHEN** a shell that supports only the unread flag is asked for a sound
+- **THEN** it does nothing and the page carries on
 
 ### Requirement: Only the server's page may use the bridge
-A shell SHALL accept bridge calls only from the top frame of the configured server origin, and SHALL check this for every
-call.
+A shell SHALL accept bridge messages only from the top frame of the configured server origin, and SHALL check this for
+every message.
 
 #### Scenario: Another origin or a frame
-- **WHEN** a call comes from a page of another origin, or from a frame inside the page
+- **WHEN** a message comes from a page of another origin, or from a frame inside the page
 - **THEN** the shell does nothing with it
 
-### Requirement: Message and meeting notifications
-The page SHALL ask the shell to notify about an incoming message or meeting invitation in the same cases, with the same
-title and text, and under the same settings as the browser notification. The request SHALL name the chat and say
-whether it is a message or a meeting.
+### Requirement: Message sound
+When an incoming message arrives and the setting for the message sound is on, the page SHALL ask the shell for the message
+sound, also for the chat that is on screen. The request SHALL NOT depend on the web view allowing the page to play audio
+or to show notifications. Unread reminders, "account opened elsewhere" warnings and Sync-up requests SHALL NOT be sent.
 
-#### Scenario: Message in another chat
-- **WHEN** a message arrives for a chat that is not open, with notifications on
-- **THEN** the shell shows a notification titled with the contact's name
+#### Scenario: Message arrives
+- **WHEN** a message arrives with the message sound on
+- **THEN** the shell plays the system notification sound
 
-#### Scenario: Chat already on screen
-- **WHEN** a message arrives in the open chat while the page is visible
-- **THEN** no notification is requested
+#### Scenario: Message sound off
+- **WHEN** the user has switched the message sound off
+- **THEN** no sound is requested for a message
 
-#### Scenario: Message text hidden
-- **WHEN** message previews are off
-- **THEN** the notification says only `New message`
-
-#### Scenario: Incoming meeting
-- **WHEN** a contact starts a meeting
-- **THEN** the shell shows that the contact started a meeting
-
-#### Scenario: Notifications off
-- **WHEN** the user has switched notifications off
-- **THEN** no notification is requested
-
-#### Scenario: Several messages from one contact
-- **WHEN** a second message notification is requested for the same chat
-- **THEN** it replaces the first, and leaves a meeting notification for that chat in place
-
-### Requirement: Other notifications are not bridged
-The page SHALL NOT send unread reminders, "account opened elsewhere" warnings or Sync-up requests through the bridge.
+#### Scenario: Page not yet clicked
+- **WHEN** a message arrives before the web view lets the page play audio
+- **THEN** the sound is still requested
 
 #### Scenario: Unread reminder
 - **WHEN** the reminder interval passes with unread messages
 - **THEN** the page makes no bridge call for the reminder
 
-### Requirement: Independent of browser notification support
-A bridge notification SHALL NOT depend on Web Notifications or a service worker being available. Where the web view
-already allows browser notifications, the page SHALL still raise them as well.
+### Requirement: Meeting sound
+When a meeting starts and ringing for meetings is on, the page SHALL ask the shell for the meeting sound once. An
+invitation that arrives too late to ring SHALL be treated as a message.
 
-#### Scenario: Untrusted certificate
-- **WHEN** the service worker cannot be registered
-- **THEN** the shell still receives notification requests
+#### Scenario: Incoming meeting
+- **WHEN** a contact starts a meeting
+- **THEN** the shell plays the system notification sound once
 
-### Requirement: Notification permission
-When the user turns notifications on in a shell that provides them, the page SHALL ask the shell for permission, and
-not the web view. The shell's answer SHALL decide whether the setting can be on.
+#### Scenario: Ringing off
+- **WHEN** the user has switched ringing for meetings off
+- **THEN** no meeting sound is requested
 
-#### Scenario: Permission not decided yet
-- **WHEN** the shell reports that the user has not decided
-- **THEN** the page offers to turn notifications on, as it does in a browser
+#### Scenario: Test ring
+- **WHEN** the user tries the ringtone from the settings
+- **THEN** no sound is requested from the shell
 
-#### Scenario: Permission granted
-- **WHEN** the shell grants permission
-- **THEN** the setting stays on
+### Requirement: Sound without a text notification
+For a sound request, a shell SHALL play the system's notification sound and SHALL NOT show a popup or any other text. It
+SHALL leave notifications that the web view raises itself as they are.
 
-#### Scenario: Permission refused
-- **WHEN** the shell refuses permission
-- **THEN** the setting stays off and the page tells the user
-
-### Requirement: Tapping a notification
-When the user taps a bridge notification, the shell SHALL bring its window to the front and report the chat to the page,
-which SHALL open it.
-
-#### Scenario: Known contact
-- **WHEN** the user taps a notification for a contact
-- **THEN** the app comes to the front with that chat open
-
-#### Scenario: Chat not available
-- **WHEN** the reported chat is unknown, or no account is signed in
-- **THEN** the window comes to the front and nothing else happens
+#### Scenario: Window minimised
+- **WHEN** a sound is requested while the window is minimised
+- **THEN** the sound plays and the shell shows no popup
 
 ### Requirement: Unread flag
 The page SHALL tell the shell to set the unread flag while any message is unread and to clear it when none is. The shell
@@ -129,17 +102,16 @@ SHALL show it on the application icon. No count is passed.
 - **THEN** the flag is cleared
 
 ### Requirement: Failures are harmless
-If a bridge call fails or gets no answer, or the shell sends something the page does not understand, the page SHALL carry
-on as if the feature were missing, without interrupting messaging.
+If a bridge message cannot be sent, the page SHALL carry on as if there were no shell, without interrupting messaging.
 
-#### Scenario: Notification call fails
-- **WHEN** the shell reports an error for a notification request
+#### Scenario: Sending fails
+- **WHEN** sending a sound request fails
 - **THEN** the message is still received and shown in the chat
 
 ### Requirement: Private data stays private
-The page SHALL pass through the bridge only what a feature needs: notification title, text, chat and kind, and the flag. It
-SHALL never pass keys, passphrases or URLs. A shell SHALL NOT log notification titles or text.
+The page SHALL pass through the bridge only the kind of sound and the state of the flag. It SHALL never pass message text,
+names, account ids, keys, passphrases or URLs.
 
 #### Scenario: Meeting invitation
-- **WHEN** the page requests a meeting notification
-- **THEN** the request does not contain the room link
+- **WHEN** the page requests the meeting sound
+- **THEN** the request says only that the sound is for a meeting
