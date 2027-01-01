@@ -1355,7 +1355,7 @@ async function onServer(m) {
       }
       for (const [f, mids] of Object.entries(by)) { Log.i('queue', 'confirming ' + mids.length + ' to ' + sid(f)); wsSend({ type: 'qack', to: f, mids }); }  // lets the sender show "delivered"
     })(); break;
-    case 'push-result': clearTimeout(M.ptTimer); Log.i('push', 'test: ' + m.result); toast('Push test: ' + m.result, /accepted/.test(m.result) ? undefined : 'warn'); break;
+    case 'push-result': clearTimeout(M.ptTimer); Log.i('push', 'test: ' + m.result); toast('Push test: ' + m.result, /: accepted/.test(m.result) ? undefined : 'warn'); break;
     case 'queue-ok': case 'queue-full': { const w = qwait.get(m.mid); if (w) w(m.type === 'queue-ok' ? 'ok' : (m.reason || 'full')); break; }
     case 'qack': {
       if (typeof m.from !== 'string' || !M.acct || !findContact(m.from) || !Array.isArray(m.mids)) break;
