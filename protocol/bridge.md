@@ -1,7 +1,8 @@
 # Native bridge API
 
-How the web page talks to a native shell. Behaviour is specified in `openspec/specs/native-bridge/spec.md`; this file
-holds the exact API. The page side is the `Shell` block in `web/app.js`.
+How the web page talks to a native shell. Behaviour is specified in the
+[native-bridge spec](../openspec/specs/native-bridge/spec.md); this file holds the exact API. The page side is the
+`Shell` block in `web/app.js`.
 
 The bridge adds two things to what the page does itself: the system notification sound, and an unread flag on the app
 icon. The page's own sounds, notifications and app badge stay as they are.
