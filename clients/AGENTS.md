@@ -11,11 +11,10 @@ A shell asks for the server address, loads that page and supplies only what its 
 `web/`, never with scripts patched in from a shell. Each shell keeps its build files in its own folder and documents
 build and run commands in its `README.md`. Add an `AGENTS.md` there only for rules that apply to that platform alone.
 
-## Before the first shell
+## Bridge
 
-Design the bridge in [protocol/bridge.md](../protocol/bridge.md): one API for all four platforms, asynchronous,
-JSON-serialisable values, with a way for the page to ask which features exist. A shell implements that document; change
-the document first.
+A shell implements [protocol/bridge.md](../protocol/bridge.md), one API for all four platforms. To change the API, change
+that document first.
 
 ## Security
 

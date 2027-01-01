@@ -4,7 +4,7 @@ Written for someone building another client.
 
 - `messages.schema.json`: shapes of the client-server messages and `/api/config`. The server tests validate every message against it.
 - [peer.md](peer.md): what two clients say to each other (chat, files, sync, offline queue). Not covered by tests.
-- [bridge.md](bridge.md): the native shell bridge. Not designed yet.
+- [bridge.md](bridge.md): the API between the page and a native shell.
 
 Where `peer.md` and the code differ, the code wins.
 

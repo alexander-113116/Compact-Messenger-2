@@ -321,6 +321,7 @@ const Vault = {
   },
   async flushAll() { for (const n of Array.from(this.dirty.keys())) this.flushOne(n); await this.chain; },
   async wipe() {
+    Shell.flag(false);  // the page reloads next and counts nothing until sign-in
     if (this.db) this.db.close();
     await new Promise(res => { const r = indexedDB.deleteDatabase('pm-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); });
   },
@@ -1022,6 +1023,20 @@ function setFavicon(n) {
   document.head.append(link);
 }
 const unreadTotal = () => (M.acct ? contactsOf().reduce((a, c) => a + (c.unread || 0), 0) : 0);
+/* ---------- native shell bridge (protocol/bridge.md) ----------
+   A shell adds the system sound and an unread icon flag to what the page does itself. Nothing comes back from it. */
+const Shell = {
+  post: window.chrome && window.chrome.webview ? s => window.chrome.webview.postMessage(s)
+    : window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pmNative ? s => window.webkit.messageHandlers.pmNative.postMessage(s)
+    : window.pmNative ? s => window.pmNative.postMessage(s) : null,
+  send(msg) {
+    if (!this.post) return;
+    const failed = () => Log.warn('shell', 'could not send ' + msg.type);
+    try { const r = this.post(JSON.stringify(msg)); if (r && r.catch) r.catch(failed); } catch (e) { failed(); }
+  },
+  sound(kind) { this.send({ type: 'sound', kind }); },
+  flag(on) { this.send({ type: 'flag', on }); }
+};
 /* While anything is unread, repeat a short sound (and, if the page is hidden, the system notification) at the configured interval. */
 const Remind = {
   t: null, every: 0,
@@ -1049,6 +1064,7 @@ function updateBadge() {
   if (!Ring.base) document.title = (n ? '(' + n + ') ' : '') + 'Private Messenger';
   if (n === lastBadge) return;
   lastBadge = n;
+  Shell.flag(n > 0);
   setFavicon(n);
   try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) { /* not supported */ }
   Log.d('badge', 'unread total ' + n);
@@ -1533,7 +1549,7 @@ function refreshHeader() {
 }
 function renderContacts() {
   const box = $('contacts'); box.textContent = '';
-  if (!M.acct) { box.append(el('div', 'dim', 'Select or generate an account first.')); return; }
+  if (!M.acct) { box.append(el('div', 'dim', 'Select or generate an account first.')); updateBadge(); return; }
   const list = contactsOf().slice().sort((a, b) => (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name));
   if (!list.length) box.append(el('div', 'dim', 'No contacts yet. Use Add and paste a contact code.'));
   for (const c of list) {
@@ -1766,6 +1782,7 @@ function incomingCall(c, msg, live) {
     const fb = () => { try { const n = new Notification(c.name + ' started a meeting', opts); n.onclick = () => { window.focus(); n.close(); }; } catch (e) { /* not allowed */ } };
     if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.showNotification(c.name + ' started a meeting', opts)).catch(fb); else fb();
   }
+  if (D.settings.ring !== false) Shell.sound('call');
   Ring.start(45);
   callClose = modal(c.name + ' started a meeting', (body, close) => {
     body.append(el('p', null, c.name + ' is waiting for you in a meeting room.'));
@@ -1804,7 +1821,7 @@ async function pushOff() {
   try { wsSend({ type: 'push-unsub' }); const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { /* ignore */ }
 }
 function notify(c, msg) {
-  if (D.settings.sound !== false) Ring.blip();
+  if (D.settings.sound !== false) { Ring.blip(); Shell.sound('message'); }
   if (!D.settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
   if (document.visibilityState === 'visible' && M.sel === c.id) return;
   const body = D.settings.preview ? (msg.kind === 'invite' ? 'Meeting invitation' : msg.text.slice(0, 120)) : 'New message';
