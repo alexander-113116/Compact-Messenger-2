@@ -2,36 +2,42 @@
 
 ## Why
 
-The Windows, Linux, Android and iOS shells load the web client, but some web views are expected to lack things it uses:
-notifications, the app badge and saving downloaded files. One bridge has to be defined before the first shell, so that all
-four supply these the same way. `protocol/bridge.md` says it is not designed yet.
+The small native applications (e.g. shells) for Windows, Linux, Android, and iOS load the web client using the browser engine provided by the operating system.
+
+However, these browser engines are expected to lack some of the capabilities the web client needs or to impose platform-specific restrictions on them:
+ - Native system notifications.
+ - Address and self-signed certificate policies.
+ - Application icon badges.
+ - Saving downloaded files.
+
+A common JS ↔ native bridge must be defined before the first shell is implemented, so that all shells provide these capabilities through the same interface.
+
+One bridge (for Windows 11) has to be defined before the first shell, so that all supply these the same way. `protocol/bridge.md` says it is not designed yet.
 
 ## What Changes
 
-- Define a small JS ↔ native bridge, one API for all four shells:
-  - ask which features the shell provides;
-  - save a file (backups, exports, received files, diagnostics);
-  - show a notification, and tell the page which chat to open when it is tapped, including any permission this needs;
-  - set the unread count on the app icon.
+- Define a small JS ↔ native bridge with a common API for all four platforms:
+  - Query which capabilities the shell provides;
+  - Show notifications about incoming messages and invitations to meeting rooms (e.g. calls), and inform the web client which chat to open when a notification is tapped. Include any required permission handling.
+  - Save files (backups, exports, received files, and diagnostics) alongside with provided buildin browser.
+  - Set or clear the unread indicator on the application icon.
 - Make `web/app.js` use the bridge when a shell offers it, feature by feature. In a plain browser, nothing changes.
 - Require that only the top frame of the configured server origin can use the bridge.
 - Write the exact API in `protocol/bridge.md`. The spec holds the behaviour; each links to the other.
+- keep minimum dependencies.
 
 Out of scope:
 
 - The native shells themselves.
-- File picking: shells support the page's existing file input natively.
-- Audio and video recording: the web client has no voice or video messages, and calls keep using `getUserMedia`.
 - FCM and APNs, including push token handover, and any other notification while the app is closed.
-- Camera and microphone permissions, screen sharing, QR scanning, clipboard, meeting-room windows and links that open
-  the app.
+- Notifications delivered while the application is closed, and any other push-notification functionality.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `native-bridge`: how the page finds out what a shell provides and asks it to save files, notify and show the unread
-  count; how the shell reports a tapped notification; who may use the bridge; and behaviour when a call fails.
+  flag; how the shell reports a tapped notification; who may use the bridge; and behaviour when a call fails.
 
 ### Modified Capabilities
 
