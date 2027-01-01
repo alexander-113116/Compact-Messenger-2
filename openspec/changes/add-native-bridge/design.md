@@ -52,6 +52,10 @@ Channel handling lives in one block. Existing code calls it in three places: the
 chime), the incoming meeting function (not the ringtone itself, which the settings also use for a test ring) and the badge
 update. The shell sound has its own call, so unread reminders, which reuse the chime, stay out.
 
+Two paths never reached the badge update, which would leave the flag set. With no account (after deleting the only one)
+the contact list now runs the update, which also clears the browser's title count and app badge. Erasing all data reloads
+the page, so it clears the flag first.
+
 ### Checking the sender
 
 | Shell | Check |
