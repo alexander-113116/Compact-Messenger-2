@@ -13,7 +13,7 @@ SHALL offer only the feature query, notifications with their permission and tap 
 
 #### Scenario: A second platform
 - **WHEN** a shell for another platform implements the bridge
-- **THEN** the page works with it without platform-specific code
+- **THEN** the page works with it unchanged
 
 #### Scenario: Shell settings are out of reach
 - **WHEN** the page uses the bridge
@@ -46,7 +46,8 @@ call.
 
 ### Requirement: Message and meeting notifications
 The page SHALL ask the shell to notify about an incoming message or meeting invitation in the same cases, with the same
-title and text, and under the same settings as the browser notification. The request SHALL name the chat.
+title and text, and under the same settings as the browser notification. The request SHALL name the chat and say
+whether it is a message or a meeting.
 
 #### Scenario: Message in another chat
 - **WHEN** a message arrives for a chat that is not open, with notifications on
@@ -69,8 +70,8 @@ title and text, and under the same settings as the browser notification. The req
 - **THEN** no notification is requested
 
 #### Scenario: Several messages from one contact
-- **WHEN** a second notification is requested for the same chat
-- **THEN** it replaces the first
+- **WHEN** a second message notification is requested for the same chat
+- **THEN** it replaces the first, and leaves a meeting notification for that chat in place
 
 ### Requirement: Other notifications are not bridged
 The page SHALL NOT send unread reminders, "account opened elsewhere" warnings or Sync-up requests through the bridge.
@@ -81,15 +82,19 @@ The page SHALL NOT send unread reminders, "account opened elsewhere" warnings or
 
 ### Requirement: Independent of browser notification support
 A bridge notification SHALL NOT depend on Web Notifications or a service worker being available. Where the web view
-supports browser notifications, the page SHALL still raise them as well.
+already allows browser notifications, the page SHALL still raise them as well.
 
 #### Scenario: Untrusted certificate
 - **WHEN** the service worker cannot be registered
 - **THEN** the shell still receives notification requests
 
 ### Requirement: Notification permission
-When the user turns notifications on in a shell that provides them, the page SHALL ask the shell for permission. The
-shell's answer SHALL decide whether the setting can be on, whatever the web view reports.
+When the user turns notifications on in a shell that provides them, the page SHALL ask the shell for permission, and
+not the web view. The shell's answer SHALL decide whether the setting can be on.
+
+#### Scenario: Permission not decided yet
+- **WHEN** the shell reports that the user has not decided
+- **THEN** the page offers to turn notifications on, as it does in a browser
 
 #### Scenario: Permission granted
 - **WHEN** the shell grants permission
@@ -132,7 +137,7 @@ on as if the feature were missing, without interrupting messaging.
 - **THEN** the message is still received and shown in the chat
 
 ### Requirement: Private data stays private
-The page SHALL pass through the bridge only what a feature needs: notification title, text and chat, and the flag. It
+The page SHALL pass through the bridge only what a feature needs: notification title, text, chat and kind, and the flag. It
 SHALL never pass keys, passphrases or URLs. A shell SHALL NOT log notification titles or text.
 
 #### Scenario: Meeting invitation
