@@ -39,4 +39,7 @@ python3 messenger.py -p 8443     # keep this entry point working: existing servi
   - Client-server message or `/api/config` changes go in `messages.schema.json`. Tests validate WebSocket traffic against it.
   - Peer messages (`peer.md`) have no tests. Update the doc by hand when `web/app.js` changes them.
   - Where a doc and the code differ, the code wins. Fix the doc.
+  - A change to client-server behaviour also updates the matching spec. Use an OpenSpec change for new messages,
+    permission or security changes and breaking changes; edit the spec directly for anything else.
+  - Where the code and a spec differ, ask which one is wrong.
 - Tests record current behaviour. Change an expectation only when the behaviour change is intended.

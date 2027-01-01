@@ -2,10 +2,15 @@
 
 The only place that knows where the server code lives.
 """
+import asyncio
 import base64
 import contextlib
+import hashlib
 import json
 import pathlib
+import time
+import types
+import urllib.request
 
 import jsonschema
 import pytest
@@ -16,6 +21,7 @@ from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
 from server.app import build_app
+from server.push import Push
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -63,6 +69,50 @@ def client(make_client):
     return make_client(queue_max=2)
 
 
+@pytest.fixture
+def limits(monkeypatch):
+    """limits(MAX_ROOMS=1) shrinks server limits that are too large to reach in a test."""
+    def shrink(**values):
+        for name, value in values.items():
+            monkeypatch.setattr("server.app." + name, value)
+    return shrink
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """clock(seconds) moves the server's clock forward. Its own waits also run 100 times faster: the authentication
+    deadline and the 30 s clean-up round. Ask for this fixture before the server is made."""
+    offset = [0.0]
+    monkeypatch.setattr("server.app.time", types.SimpleNamespace(
+        time=lambda: time.time() + offset[0], monotonic=lambda: time.monotonic() + offset[0]))
+    monkeypatch.setattr("server.app.asyncio", types.SimpleNamespace(**{
+        **vars(asyncio),
+        "sleep": lambda s: asyncio.sleep(s / 100),
+        "wait_for": lambda aw, timeout: asyncio.wait_for(aw, timeout / 100)}))
+
+    def advance(seconds):
+        offset[0] += seconds
+    return advance
+
+
+def tick():
+    """Wait for at least one clean-up round of a server under `clock`."""
+    time.sleep(0.7)
+
+
+@pytest.fixture
+def real_push(monkeypatch):
+    """The real push sender, with the network replaced: (push, list of the requests it made)."""
+    sent = []
+
+    def urlopen(request, timeout):
+        sent.append(request)
+        return contextlib.nullcontext(types.SimpleNamespace(status=201))
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    return Push(), sent
+
+
 class Account:
     """A key pair, signing in the way the web client does."""
 
@@ -70,15 +120,20 @@ class Account:
         self.key = ec.generate_private_key(ec.SECP256R1())
         self.pub = self.key.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
 
+    @property
+    def id(self):
+        return hashlib.sha256(self.pub).hexdigest()[:32]
+
     def auth(self, nonce):
         r, s = decode_dss_signature(self.key.sign(b"pm-auth-v1|" + nonce.encode(), ec.ECDSA(hashes.SHA256())))
         return {"type": "auth", "pub": b64u(self.pub), "sig": b64u(r.to_bytes(32, "big") + s.to_bytes(32, "big"))}
 
     @contextlib.contextmanager
-    def connect(self, client):
-        """Yields the socket after `ready`. The caller reads what follows (queued, sessions, ...)."""
+    def connect(self, client, **extra):
+        """Yields the socket after `ready`. The caller reads what follows (queued, sessions, ...).
+        `extra` goes into the `auth` message."""
         with client.websocket_connect("/ws") as ws:
-            ws.send_json(self.auth(ws.receive_json()["nonce"]))
+            ws.send_json({**self.auth(ws.receive_json()["nonce"]), **extra})
             ready = ws.receive_json()
             assert ready["type"] == "ready"
             ws.id, ws.sess, ws.main = ready["id"], ready["sess"], ready["main"]
