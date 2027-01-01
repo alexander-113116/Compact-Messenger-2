@@ -24,7 +24,8 @@ python3 messenger.py -p 8443     # keep this entry point working: existing servi
 
 - Clients: web, Windows (WebView2), Linux (WebKitGTK), Android (WebView), iOS (WKWebView).
 - Native clients are shells. They load the page from a server address the user enters; `web/` is not bundled into the apps.
-- No native UI, and no second implementation of crypto, storage, protocol or WebRTC.
+- No native UI, apart from each shell's own window for shell settings (server address, certificate checks).
+- No second implementation of crypto, storage, protocol or WebRTC.
 - Mobile apps notify when closed, through FCM and APNs. Not designed yet.
 - No native app is released, so breaking changes are allowed. Update server, web client and `protocol/` in the same change.
   Once an app ships, ask the user before any breaking change.
