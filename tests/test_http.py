@@ -8,6 +8,7 @@ import hmac
 import json
 import os
 import pathlib
+import time
 
 from conftest import check_schema
 
@@ -52,3 +53,18 @@ def test_config_origin_rules(client):
     assert status({"origin": "http://testserver", "sec-fetch-site": "same-origin"}) == 200
     assert status({"origin": "https://elsewhere.example"}) == 403
     assert status({"sec-fetch-site": "cross-site"}) == 403
+
+
+def test_config_with_queue_and_push_off(make_client):
+    r = make_client().get("/api/config")
+    assert r.json()["queue"] == 0 and r.json()["vapid"] == ""
+    assert r.headers["cross-origin-resource-policy"] == "same-origin"
+
+
+def test_turn_credentials_are_new_each_time_and_last_a_day(make_client):
+    client = make_client(turn_rest=("turn:example:3478", "secret"))
+    before = int(time.time())
+    users = [client.get("/api/config").json()["iceServers"][0]["username"] for _ in range(2)]
+    assert users[0] != users[1]
+    for user in users:
+        assert before + 86400 <= int(user.split(":")[0]) <= time.time() + 86400

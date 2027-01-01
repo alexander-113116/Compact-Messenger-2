@@ -63,7 +63,8 @@ limit removes the main session under `oldest`. A later change can alter either w
 
 - [A spec turns an accident into a promise] → The known quirks are listed above for review before archiving.
 - [Client behaviour scenarios stay untested] → They are checked by reading `web/app.js`; no test will catch a regression.
-- [The 15 s authentication wait and reaper-driven expiry are slow or awkward to test] → Patch them in a test fixture only
-  if it stays small; otherwise leave them untested and say so.
+- [Timeout and expiry tests depend on real time] → A fixture in `tests/conftest.py` moves the server's clock and runs
+  its own waits 100 times faster, so the tests check the real values without long sleeps.
 - [The frame size limit is set by the command-line start-up, not the app] → The in-process test client cannot exercise it,
   so it stays untested.
+- [The `offline` queue refusal needs a send that fails mid-way] → Left untested.
