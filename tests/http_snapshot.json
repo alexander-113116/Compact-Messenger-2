@@ -2,8 +2,8 @@
  "/": {
   "headers": {
    "cache-control": "no-cache",
-   "content-length": "288953",
-   "content-security-policy": "default-src 'none'; script-src 'sha256-SEQJU8C/fdLhKF3jKQvtZ6l4oIkiHG3lCz1uTGkrL7c='; style-src 'sha256-FlFFKmPXb2EoiXlmksnNcA6bThzCzmQjKLABZXxSbbY='; connect-src 'self' ws://testserver; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+   "content-length": "289058",
+   "content-security-policy": "default-src 'none'; script-src 'sha256-dW6fmPYhc+gxO2BAQ51MTL/Q+t74LaI9unGmJtCVydQ='; style-src 'sha256-FlFFKmPXb2EoiXlmksnNcA6bThzCzmQjKLABZXxSbbY='; connect-src 'self' ws://testserver; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
    "content-type": "text/html; charset=utf-8",
    "cross-origin-opener-policy": "same-origin",
    "cross-origin-resource-policy": "same-origin",
@@ -12,7 +12,7 @@
    "x-content-type-options": "nosniff",
    "x-frame-options": "DENY"
   },
-  "sha256": "5b3c77b557f5eda2c66d80fa05f616782848867f896ef6465126d1d130944040",
+  "sha256": "0001a336136fef665d26830c29f1359ad04d1a1161b9cfb6086aaf83b6442ba0",
   "status": 200
  },
  "/docs": {
@@ -86,8 +86,8 @@
  "/r/aaaaaaaaaaaaaaaaaaaaaa": {
   "headers": {
    "cache-control": "no-cache",
-   "content-length": "288953",
-   "content-security-policy": "default-src 'none'; script-src 'sha256-SEQJU8C/fdLhKF3jKQvtZ6l4oIkiHG3lCz1uTGkrL7c='; style-src 'sha256-FlFFKmPXb2EoiXlmksnNcA6bThzCzmQjKLABZXxSbbY='; connect-src 'self' ws://testserver; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+   "content-length": "289058",
+   "content-security-policy": "default-src 'none'; script-src 'sha256-dW6fmPYhc+gxO2BAQ51MTL/Q+t74LaI9unGmJtCVydQ='; style-src 'sha256-FlFFKmPXb2EoiXlmksnNcA6bThzCzmQjKLABZXxSbbY='; connect-src 'self' ws://testserver; img-src 'self' data: blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
    "content-type": "text/html; charset=utf-8",
    "cross-origin-opener-policy": "same-origin",
    "cross-origin-resource-policy": "same-origin",
@@ -96,7 +96,7 @@
    "x-content-type-options": "nosniff",
    "x-frame-options": "DENY"
   },
-  "sha256": "5b3c77b557f5eda2c66d80fa05f616782848867f896ef6465126d1d130944040",
+  "sha256": "0001a336136fef665d26830c29f1359ad04d1a1161b9cfb6086aaf83b6442ba0",
   "status": 200
  },
  "/r/short": {

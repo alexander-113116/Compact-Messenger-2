@@ -1035,6 +1035,7 @@ const Shell = {
     try { const r = this.post(JSON.stringify(msg)); if (r && r.catch) r.catch(failed); } catch (e) { failed(); }
   },
   sound(kind) { this.send({ type: 'sound', kind }); },
+  sender(name) { this.send({ type: 'sender', name }); },
   flag(on) { this.send({ type: 'flag', on }); }
 };
 /* While anything is unread, repeat a short sound (and, if the page is hidden, the system notification) at the configured interval. */
@@ -1777,6 +1778,7 @@ function incomingCall(c, msg, live) {
   const fresh = live || (msg.sts && Math.abs(Date.now() - msg.sts) < 60000);
   if (!fresh) { notify(c, msg); return; }
   if (callClose) callClose();
+  Shell.sender(c.name);
   if (D.settings.notify !== false && 'Notification' in window && Notification.permission === 'granted') {
     const opts = { body: 'Started a meeting. Open Private Messenger to join.', tag: 'pm-call-' + c.id, icon: '/icon-192.png', badge: '/icon-192.png', renotify: true, requireInteraction: true, vibrate: [400, 200, 400], data: { cid: c.id } };
     const fb = () => { try { const n = new Notification(c.name + ' started a meeting', opts); n.onclick = () => { window.focus(); n.close(); }; } catch (e) { /* not allowed */ } };
@@ -1821,6 +1823,7 @@ async function pushOff() {
   try { wsSend({ type: 'push-unsub' }); const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { /* ignore */ }
 }
 function notify(c, msg) {
+  Shell.sender(c.name);
   if (D.settings.sound !== false) { Ring.blip(); Shell.sound('message'); }
   if (!D.settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
   if (document.visibilityState === 'visible' && M.sel === c.id) return;

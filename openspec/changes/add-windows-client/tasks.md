@@ -71,7 +71,7 @@ verified there. "Console" means the DevTools console (F12) of the application wi
 - [ ] 6.1 Send the `sender` message from `web/app.js` for incoming messages and fresh meeting invitations, whatever the
   page's settings are; verify `pytest` passes, a plain browser behaves as before, and in the shell a breakpoint receives
   the contact's name for a direct message, a queued one and a meeting, but not for a reminder
-- [ ] 6.2 Add `sender` to `protocol/bridge.md`, and allow its notification under "For `sound`, show no popup"; verify it
+- [x] 6.2 Add `sender` to `protocol/bridge.md`, and allow its notification under "For `sound`, show no popup"; verify it
   agrees with the `native-bridge` spec delta
 - [ ] 6.3 Read the name from `sender` messages, with quotes, backslashes, `\uXXXX`, non-Latin text and a name containing
   `"type":"flag"` in `--selftest`; verify the self-test passes

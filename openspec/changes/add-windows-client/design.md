@@ -98,8 +98,9 @@ invitation, before checking its own settings. The name is the only free text: th
   `NIIF_RESPECT_QUIET_TIME` is set.
 - Alternative: WinRT toasts need a Start menu shortcut with an application ID, which a copied `.exe` does not have.
 - "Active" means the main window is the foreground window. A focused meeting window therefore does not suppress it.
-- The tray icon exists in tray mode, while the flag is set, or while a notification is up. `NIN_BALLOONTIMEOUT` and
-  `NIN_BALLOONHIDE` end the last case, and `NIN_BALLOONUSERCLICK` opens the window.
+- The tray icon exists in tray mode, while the flag is set, or while a notification is up. `NIN_BALLOONTIMEOUT`,
+  `NIN_BALLOONUSERCLICK` (which opens the window), activating the window and clearing the flag end the last case.
+  `NIN_BALLOONHIDE` is ignored: it follows the shell's own removal and could end the notification that replaced it.
 - A repeat removes the previous notification before showing it again, so that it reappears instead of queueing.
 - The latest name is held in memory only, never written or logged, and forgotten when the server address changes.
 - The new setting is the key `desktop` in the `.ini`; `notifications` keeps meaning the sound.
