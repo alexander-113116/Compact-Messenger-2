@@ -2,25 +2,27 @@
 
 ## Why
 
-Windows users can only run the messenger in a browser. A small native shell gives it its own window and tray presence, a
-system notification sound and an unread mark on the application icon, using the existing native bridge.
+Windows users can currently access the messenger only through a browser. A lightweight native shell provides a dedicated window, system tray presence, native notification sounds, and an unread indicator on the application icon. It also enables taskbar pinning, persistent page storage, session restoration, startup with Windows, and more flexible notification and certificate handling, including self-signed certificates.
 
 ## What Changes
 
-- Add a Windows shell in `clients/windows/`: one `win_client.cpp`, `CMakeLists.txt` and `README.md`. It uses Win32,
-  WebView2 and Windows system components only.
-- The window shows only the web client, loaded from the server address the user enters.
+- Add a Windows shell in `clients/windows/`: one `win_client.cpp`, `CMakeLists.txt` and `README.md`. 
+- Use only Win32, WebView2, and built-in Windows components.
+- The window shows only the web client, loaded from the server address the user enters in the primitive settings dialog.
 - The application icon is the messenger icon, with an unread mark while the page reports unread messages.
 - A `sound` bridge message plays the Windows notification sound. No popup or text is shown.
 - Native settings dialog:
   - Server address.
-  - Allow invalid certificates, on by default.
+  - Allow invalid or self-signed certificates, on by default.
   - Enable native notifications. Off silences the shell's sounds and repeats; the unread mark stays.
   - Notification volume.
   - Repeat interval: 1–10,000 seconds, the sound repeats while messages are unread; 0, it plays only once.
-  - Tray mode instead of a normal window. In tray mode the application keeps running when its window is closed.
-- Cover what `clients/AGENTS.md` requires of every shell: camera, microphone and screen share, meeting-room windows,
-  downloads, a persistent profile, reporting a hidden window as hidden, and other origins in the system browser.
+  - Checkbox for Tray mode instead of a normal window. In tray mode the application keeps running when its window is closed.
+- Do not cover what `clients/AGENTS.md` requires of every shell: camera, microphone and screen share, meeting-room windows,
+  downloads, a persistent profile, reporting a hidden window as hidden, and other origins in the system browser. 
+  This is handled by the web-page. This is not for native shell.
+ - Keep CMakeLists.txt extremely small. Fetch only WebView2 and use DOWNLOAD_EXTRACT_TIMESTAMP TRUE. Verify that this is the appropriate approach.
+ - Explain the icon implementation: embed the messenger icon into the executable at build time, ensuring it appears correctly in the window, taskbar, and system tray, including when pinned. When the application is closed, the icon can revert to its default state without the unread indicator.
 
 The page's own sounds, notifications and reminders stay as they are, so a message may be heard twice. The native settings
 control only the shell's sound.
