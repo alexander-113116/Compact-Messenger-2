@@ -3,7 +3,7 @@ import re
 
 
 VERSION = "1"
-BUILD = "2027-01-01.2"   # shown in the page, the logs and the handshake: a mismatch means an old page is still open somewhere
+BUILD = "2027-01-02.1"   # shown in the page, the logs and the handshake: a mismatch means an old page is still open somewhere
 MAX_PEERS = 6              # meeting rooms are a full mesh: every guest sends media to every other guest
 MAX_ROOMS = 200            # rooms alive at once
 MAX_ROOMS_PER_USER = 10

@@ -39,7 +39,7 @@ Check every item on a real device or the oldest supported OS. The listed gaps ar
 | Screen share | Expected missing in Android WebView and WKWebView |
 | Vault (IndexedDB), Cache Storage, cookies | Use a persistent profile. Data is per origin: a new server address starts empty. Uninstall deletes the keys |
 | Service worker | In WKWebView expected only for app-bound domains, which are fixed at build time and so cannot list a user's server |
-| Notifications, badge | Web Notification and Web Push are expected missing in mobile web views. The bridge only plays the system sound and sets the unread flag |
+| Notifications, badge | Web Notification and Web Push are expected missing in mobile web views. The bridge only plays the system sound, sets the unread flag and passes the sender's name |
 | Page visibility | `app.js` uses `document.visibilityState` to mark messages read and to decide whether to notify. A minimised or tray-hidden window must report `hidden` |
 | Meeting rooms (`window.open`) | Handle the new-window request and keep same-origin `/r/...` inside the app |
 | Downloads (`blob:` links), file picker, drag and drop | Backups and received files must reach the file system |
