@@ -7,7 +7,7 @@ A P2P messenger: a small Python rendezvous server, a browser client, and planned
 | `server/` | Python server (FastAPI). Also inlines `web/` into the served page |
 | `web/` | The only UI and client logic. Read [web/AGENTS.md](web/AGENTS.md) before editing |
 | `protocol/` | Client-server schema, peer protocol, native bridge |
-| `clients/` | Native shells (only `windows/`, not yet tested). Read [clients/AGENTS.md](clients/AGENTS.md) before working on one |
+| `clients/` | Native shells (only `windows/`, not yet fully tested). Read [clients/AGENTS.md](clients/AGENTS.md) before working on one |
 | `tests/` | Server and protocol tests. `tests/conftest.py` is the only place that knows where server code lives |
 
 ## Commands
