@@ -20,6 +20,8 @@ Windows users can currently access the messenger only through a browser. A light
   - Notification volume.
   - Repeat interval: 1–10,000 seconds, the sound repeats while messages are unread; 0, it plays only once.
   - Checkbox for Tray mode instead of a normal window. In tray mode the application keeps running when its window is closed.
+  - Retry automatically, on by default: while the server's page cannot be loaded, the application tries again.
+- Meetings open in a popup window of the application, with the same certificate and link rules as the main window.
 - Embed the messenger icon in the executable at build time, so it shows in the window, taskbar and system tray, also when
   pinned. `app.ico` is converted from `web/icon.svg`, because Windows cannot embed SVG as an application icon. When the
   application is closed, the icon has no unread mark.
@@ -41,19 +43,17 @@ Out of scope:
 
 ## Known Limitations
 
-Accepted for now, to be tested and revisited. Both fall short of what `clients/AGENTS.md` asks of every shell.
+Accepted for now, to be tested and revisited. It falls short of what `clients/AGENTS.md` asks of every shell.
 
 - The shell does not tell the page that its window is minimised or in the tray, as `protocol/bridge.md` requires. A
   message in the open chat is then likely to count as read: the sound plays, but there is no unread mark or repeat.
-- Meeting-room windows are not handled. They open in WebView2's default popup, where a self-signed certificate is likely
-  to fail.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `windows-client`: the Windows shell: its window and tray mode, settings, certificate handling, which pages it trusts,
-  unread mark and notification sound with volume and repeats.
+- `windows-client`: the Windows shell: its windows and tray mode, settings, certificate handling, automatic retries,
+  which pages it trusts, unread mark and notification sound with volume and repeats.
 
 ### Modified Capabilities
 

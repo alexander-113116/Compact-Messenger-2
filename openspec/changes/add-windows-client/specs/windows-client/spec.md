@@ -36,13 +36,13 @@ The window SHALL show the page of the configured server and no native controls a
 
 ### Requirement: Settings dialog
 The application SHALL provide a settings dialog for the server address, allowing invalid certificates, native
-notifications, notification volume, repeat interval and tray mode. It SHALL open from the window's title bar menu and
-from the tray icon's menu. Saved changes SHALL apply without a restart.
+notifications, notification volume, repeat interval, tray mode and automatic retries. It SHALL open from the main
+window's title bar menu and from the tray icon's menu. Saved changes SHALL apply without a restart.
 
 #### Scenario: Defaults
 - **WHEN** no settings have been saved
-- **THEN** invalid certificates are allowed, notifications are on, the volume is 100%, the repeat interval is 0 and tray
-  mode is off
+- **THEN** invalid certificates are allowed, notifications are on, the volume is 100%, the repeat interval is 0, tray
+  mode is off and automatic retries are on
 
 #### Scenario: Cancel
 - **WHEN** the user changes settings and cancels the dialog
@@ -62,7 +62,24 @@ The application SHALL accept only `http` and `https` server addresses, and SHALL
 
 #### Scenario: Another server
 - **WHEN** the user saves a different server address
-- **THEN** the application loads it, clears the unread mark and stops repeating the sound
+- **THEN** the application closes its meeting windows, loads the server, clears the unread mark and stops repeating the
+  sound
+
+### Requirement: Automatic retries
+While automatic retries are on and the main window could not load the server's page, the application SHALL try again
+every 10 seconds until the page loads.
+
+#### Scenario: Server not yet reachable
+- **WHEN** the application starts before the network or the server is up
+- **THEN** the web client loads by itself once the server can be reached
+
+#### Scenario: Retries off
+- **WHEN** automatic retries are off and the page cannot be loaded
+- **THEN** the application does not try again by itself
+
+#### Scenario: Page loaded
+- **WHEN** the page has loaded
+- **THEN** the application does not reload it on a timer
 
 ### Requirement: Invalid certificates
 While allowed, the application SHALL load the configured server despite certificate errors, including a self-signed
@@ -76,9 +93,29 @@ certificate. While not allowed, it SHALL verify certificates as usual.
 - **WHEN** the user switches the setting off after such a server was loaded
 - **THEN** the certificate is refused, without a restart
 
+### Requirement: Meeting windows
+A new window for an address of the configured server, such as a meeting, SHALL open as a popup window of the application,
+with the same page storage, certificate setting and link rules as the main window.
+
+#### Scenario: Joining a meeting
+- **WHEN** the user opens a meeting on a server with a self-signed certificate that is allowed
+- **THEN** the meeting loads in a new window of the application
+
+#### Scenario: Leaving a meeting
+- **WHEN** the user leaves the meeting or closes its window
+- **THEN** that window closes and the main window stays as it was
+
+#### Scenario: Main window hidden
+- **WHEN** the main window is closed to the tray during a meeting
+- **THEN** the meeting window stays open
+
+#### Scenario: Exit
+- **WHEN** the application exits
+- **THEN** its meeting windows close too
+
 ### Requirement: Other origins open in the system browser
-A link or new window for an `http` or `https` address of another origin SHALL open in the system browser and not in the
-application. The application SHALL NOT pass addresses with other schemes to Windows.
+A link or new window for an `http` or `https` address of another origin, in any window, SHALL open in the system browser
+and not in the application. The application SHALL NOT pass addresses with other schemes to Windows.
 
 #### Scenario: External link
 - **WHEN** the user follows a link to another web site
@@ -108,8 +145,8 @@ shortcut and the tray icon. An open window SHALL have a taskbar button in both m
 - **THEN** the pinned button shows the messenger icon without an unread mark
 
 ### Requirement: Unread mark
-While the unread flag is set, the application SHALL show a mark on the taskbar button of an open window and on the tray
-icon. It SHALL remove the mark when the flag is cleared. The mark SHALL NOT depend on the notification settings.
+While the unread flag is set, the application SHALL show a mark on the taskbar button of the open main window and on the
+tray icon. It SHALL remove the mark when the flag is cleared. The mark SHALL NOT depend on the notification settings.
 
 #### Scenario: Unread message
 - **WHEN** the page sets the unread flag
@@ -124,8 +161,9 @@ icon. It SHALL remove the mark when the flag is cleared. The mark SHALL NOT depe
 - **THEN** the icon shows the mark
 
 ### Requirement: Tray mode
-In tray mode the application SHALL have a tray icon, and closing the window SHALL hide it while the application keeps
-running. The tray icon's menu SHALL offer Open, Settings and Exit. Out of tray mode, closing the window SHALL exit.
+In tray mode the application SHALL have a tray icon, and closing the main window SHALL hide it while the application
+keeps running. The tray icon's menu SHALL offer Open, Settings and Exit. Out of tray mode, closing the main window SHALL
+exit.
 
 #### Scenario: Message while in the tray
 - **WHEN** the window is hidden in the tray and the page asks for a sound
