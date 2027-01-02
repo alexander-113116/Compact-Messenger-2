@@ -41,12 +41,6 @@ Out of scope:
 - Opening contact and room links in the app, installer, code signing and distribution.
 - Starting with Windows, session restoration and limiting the app to one running copy.
 
-## Known Limitations
-
-Accepted for now, to be tested and revisited. It falls short of what `clients/AGENTS.md` asks of every shell.
-
-- The shell does not tell the page that its window is minimised or in the tray, as `protocol/bridge.md` requires. A
-  message in the open chat is then likely to count as read: the sound plays, but there is no unread mark or repeat.
 
 ## Capabilities
 

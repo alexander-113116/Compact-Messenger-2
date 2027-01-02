@@ -99,7 +99,8 @@ returns a non-zero exit code on failure. Everything else is checked by hand on W
   meeting first.
 - With automatic retries off, a server that cannot be loaded at start leaves the error page until the user reloads with
   F5.
-- A hidden window is not reported as hidden (see Known Limitations in proposal.md).
+- WebView2 does not see the window minimised or hidden by itself → the shell sets the controller's `IsVisible`, so that the
+  page reports `hidden` and a message in the open chat sets the unread flag.
 - Two running copies share settings and page storage → limiting to one copy is out of scope.
 
 ## Migration Plan

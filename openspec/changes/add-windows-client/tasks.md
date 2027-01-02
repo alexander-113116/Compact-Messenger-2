@@ -70,8 +70,8 @@ verified there. "Console" means the DevTools console (F12) of the application wi
 
 - [ ] 6.1 On a Windows 11 machine without developer tools, run the `.exe` copied alone and walk through every scenario in
   both specs with real messages from a second account; verify each passes or record the failure
-- [ ] 6.2 Test the hidden-window limitation: leave a chat open, hide the window to the tray and send it a message; record
-  the result in `clients/windows/README.md`
+- [ ] 6.2 Open and read a chat, then minimise the window and send a message to that chat; repeat with the window hidden in
+  the tray; verify the unread mark appears both times and clears after reading
 
 ## Workflow follow-up
 

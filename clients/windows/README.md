@@ -25,7 +25,3 @@ address. Later, open the settings from the title bar menu, or from the tray icon
 Next to the `.exe` it keeps `win_client.ini` (settings) and `win_client.exe.WebView2\` (the page's storage, **including
 the account keys**). Move them together with the `.exe`.
 
-## Known limitations
-
-- The page is not told that the window is minimised or in the tray. A message in the open chat is then likely to count
-  as read: the sound plays, but there is no unread mark or repeat.

@@ -385,6 +385,7 @@ static void SetupView(HWND hwnd, ICoreWebView2Controller* controller) {
     ICoreWebView2* web = v.web.Get();
     EventRegistrationToken token;
     Fit(hwnd);
+    controller->put_IsVisible(IsWindowVisible(hwnd) && !IsIconic(hwnd));
 
     web->add_NavigationStarting(Callback<ICoreWebView2NavigationStartingEventHandler>(
         [hwnd](ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs* args) -> HRESULT {
@@ -663,8 +664,13 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
     switch (msg) {
     case WM_SIZE:
+        // The page must see a minimised or hidden window as hidden, or messages in the open chat count as read.
+        if (View* v = FindView(hwnd)) v->controller->put_IsVisible(wp != SIZE_MINIMIZED && IsWindowVisible(hwnd));
         if (wp != SIZE_MINIMIZED) Fit(hwnd);
         return 0;
+    case WM_SHOWWINDOW:  // to and from the tray
+        if (View* v = FindView(hwnd)) v->controller->put_IsVisible(wp != 0);
+        break;
     case WM_MOVE:
         if (View* v = FindView(hwnd)) v->controller->NotifyParentWindowPositionChanged();
         return 0;
