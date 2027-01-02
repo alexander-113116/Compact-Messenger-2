@@ -2,8 +2,8 @@
 
 ## Context
 
-See proposal.md for motivation and the specs for behaviour. The page already sends the bridge messages of
-`protocol/bridge.md`, so all the work is in `clients/windows/`. `clients/windows/AGENTS.md` lists WebView2 pitfalls.
+See proposal.md for motivation and the specs for behaviour. The page already sends the `sound` and `flag` messages of
+`protocol/bridge.md`. Apart from the new sender notice in `web/app.js`, all the work is in `clients/windows/`. `clients/windows/AGENTS.md` lists WebView2 pitfalls.
 
 ## Goals / Non-Goals
 
@@ -74,7 +74,12 @@ See proposal.md for motivation and the specs for behaviour. The page already sen
 Only the main window's top-level `WebMessageReceived` is handled, so that a meeting page cannot clear the unread mark.
 It is checked against the configured origin. The message is matched on its
 `"type"` and `"on"` fields as text, as the page produces them with `JSON.stringify`. Unknown types are ignored.
-Alternative: a JSON parser is far more code for two fixed messages.
+Alternative: a JSON parser is far more code for three fixed messages.
+
+The sender notice is `{"type":"sender","name":"..."}`, a separate message, so that `sound` stays as it is and neither
+depends on the page's sound settings. The page sends it where it handles an incoming message or a fresh meeting
+invitation, before checking its own settings. The name is the only free text: the shell takes the string after
+`"name":"` and undoes the JSON escapes. A name cannot pass for another field, because its quotes arrive escaped.
 
 ### Sound
 
@@ -83,11 +88,25 @@ Alternative: a JSON parser is far more code for two fixed messages.
   stays silent. A format other than 16-bit PCM is played unscaled.
 - Alternative: `waveOutSetVolume` is shorter, but changes the volume of the whole audio session, which the page's sounds
   may share.
-- Repeats use one window timer. It starts when the flag goes from clear to set and stops when it is cleared.
+- Repeats use one window timer for the sound and the desktop notification. It starts when the flag goes from clear to
+  set and stops when it is cleared.
+
+### Desktop notification
+
+- Shown with `Shell_NotifyIcon` (`NIF_INFO`) on the tray icon, which Windows 11 presents as a toast. The name is the
+  whole text, with no title; it is plain text there. `NIIF_NOSOUND` leaves sound to the shell, and
+  `NIIF_RESPECT_QUIET_TIME` is set.
+- Alternative: WinRT toasts need a Start menu shortcut with an application ID, which a copied `.exe` does not have.
+- "Active" means the main window is the foreground window. A focused meeting window therefore does not suppress it.
+- The tray icon exists in tray mode, while the flag is set, or while a notification is up. `NIN_BALLOONTIMEOUT` and
+  `NIN_BALLOONHIDE` end the last case, and `NIN_BALLOONUSERCLICK` opens the window.
+- A repeat removes the previous notification before showing it again, so that it reappears instead of queueing.
+- The latest name is held in memory only, never written or logged, and forgotten when the server address changes.
+- The new setting is the key `desktop` in the `.ini`; `notifications` keeps meaning the sound.
 
 ### Testing
 
-`win_client.exe --selftest` checks the pure parts (address, origin, message matching, sample scaling, interval range) and
+`win_client.exe --selftest` checks the pure parts (address, origin, message matching, name unescaping, sample scaling, interval range) and
 returns a non-zero exit code on failure. Everything else is checked by hand on Windows 11, following the spec scenarios.
 
 ## Risks / Trade-offs
@@ -101,9 +120,13 @@ returns a non-zero exit code on failure. Everything else is checked by hand on W
   F5.
 - WebView2 does not see the window minimised or hidden by itself → the shell sets the controller's `IsVisible`, so that the
   page reports `hidden` and a message in the open chat sets the unread flag.
+- Windows decides whether and how long a notification is shown (Do not disturb, per-application switch), and may keep
+  it in the notification centre → accepted; test what is left there after the tray icon is removed.
+- A contact chooses their own name, including someone not yet accepted → it is shown as plain text and nothing else.
 - Two running copies share settings and page storage → limiting to one copy is out of scope.
 
 ## Migration Plan
 
-Nothing to migrate: no native application has been released. `protocol/bridge.md` gets the note on shell settings, and
-`clients/windows/README.md` the build and run commands.
+Nothing to migrate: no native application has been released. `protocol/bridge.md` gets the `sender` message and the
+note on shell settings, and `clients/windows/README.md` the build and run commands. The server must be restarted to
+serve the changed page; with an older page the shell shows no notifications and everything else works.
