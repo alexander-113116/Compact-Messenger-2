@@ -65,7 +65,8 @@ See proposal.md for motivation and the specs for behaviour. The page already sen
   failed navigation. Once the page has loaded, reconnecting is the page's job.
 - Invalid certificates: `ServerCertificateErrorDetected` allows them for the configured origin only. WebView2 caches the
   decision, so switching the setting off calls `ClearServerCertificateErrorActions` and reloads.
-- If the page's process fails (`ProcessFailed`), the page is reloaded, so that a hidden window does not go silent.
+- So that a hidden window does not go silent, `ProcessFailed` reloads the page when its process fails, and recreates the
+  web view when the browser process exits.
 - The shell writes no log.
 
 ### Bridge messages
