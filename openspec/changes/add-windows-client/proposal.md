@@ -2,12 +2,14 @@
 
 ## Why
 
-Windows users can currently access the messenger only through a browser. A lightweight native shell provides a dedicated window, system tray presence, native notification sounds, and an unread indicator on the application icon. It also enables taskbar pinning, persistent page storage, session restoration, startup with Windows, and more flexible notification and certificate handling, including self-signed certificates.
+Windows users can currently access the messenger only through a browser. A lightweight native shell provides a dedicated window, system tray presence, native notification sounds, and an unread indicator on the application icon. It also enables taskbar pinning, persistent page storage, and more flexible notification and certificate handling, including self-signed certificates.
 
 ## What Changes
 
-- Add a Windows shell in `clients/windows/`: one `win_client.cpp`, `CMakeLists.txt` and `README.md`. 
+- Add a Windows shell in `clients/windows/`: one `win_client.cpp`, `CMakeLists.txt`, `README.md` and `app.ico`.
 - Use only Win32, WebView2, and built-in Windows components.
+- Build a standalone `.exe` that needs no installation, for Windows 11 and later.
+- Keep `CMakeLists.txt` extremely small: it fetches only WebView2 and requires CMake 3.24.
 - The window shows only the web client, loaded from the server address the user enters in the primitive settings dialog.
 - The application icon is the messenger icon, with an unread mark while the page reports unread messages.
 - A `sound` bridge message plays the Windows notification sound. No popup or text is shown.
@@ -18,11 +20,13 @@ Windows users can currently access the messenger only through a browser. A light
   - Notification volume.
   - Repeat interval: 1–10,000 seconds, the sound repeats while messages are unread; 0, it plays only once.
   - Checkbox for Tray mode instead of a normal window. In tray mode the application keeps running when its window is closed.
-- Do not cover what `clients/AGENTS.md` requires of every shell: camera, microphone and screen share, meeting-room windows,
-  downloads, a persistent profile, reporting a hidden window as hidden, and other origins in the system browser. 
-  This is handled by the web-page. This is not for native shell.
- - Keep CMakeLists.txt extremely small. Fetch only WebView2 and use DOWNLOAD_EXTRACT_TIMESTAMP TRUE. Verify that this is the appropriate approach.
- - Explain the icon implementation: embed the messenger icon into the executable at build time, ensuring it appears correctly in the window, taskbar, and system tray, including when pinned. When the application is closed, the icon can revert to its default state without the unread indicator.
+- Embed the messenger icon in the executable at build time, so it shows in the window, taskbar and system tray, also when
+  pinned. `app.ico` is converted from `web/icon.svg`, because Windows cannot embed SVG as an application icon. When the
+  application is closed, the icon has no unread mark.
+- The page handles messaging and media. Camera, microphone, screen share and downloads rely on WebView2 defaults, with no
+  shell code.
+- Page storage, which holds the account keys, stays in WebView2's default folder next to the `.exe`.
+- Other origins open in the system browser.
 
 The page's own sounds, notifications and reminders stay as they are, so a message may be heard twice. The native settings
 control only the shell's sound.
@@ -33,6 +37,16 @@ Out of scope:
   client.
 - Android, iOS and Linux shells.
 - Opening contact and room links in the app, installer, code signing and distribution.
+- Starting with Windows, session restoration and limiting the app to one running copy.
+
+## Known Limitations
+
+Accepted for now, to be tested and revisited. Both fall short of what `clients/AGENTS.md` asks of every shell.
+
+- The shell does not tell the page that its window is minimised or in the tray, as `protocol/bridge.md` requires. A
+  message in the open chat is then likely to count as read: the sound plays, but there is no unread mark or repeat.
+- Meeting-room windows are not handled. They open in WebView2's default popup, where a self-signed certificate is likely
+  to fail.
 
 ## Capabilities
 
@@ -53,7 +67,3 @@ Out of scope:
 - `web/`, `server/` and the client-server protocol: no changes.
 - Dependencies: the WebView2 SDK to build, the WebView2 Runtime to run.
 - Testing: needs Windows. The repository's tests do not cover the shell.
-
-## Open Questions
-
-- Which is the oldest Windows version to support? Assumed: Windows 11.
