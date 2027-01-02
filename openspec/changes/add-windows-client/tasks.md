@@ -63,7 +63,7 @@ verified there. "Console" means the DevTools console (F12) of the application wi
   not, and nothing plays with notifications off or the Windows sound set to none
 - [ ] 5.2 Add repeats; verify with a 5-second interval that the sound repeats while the flag is set, a repeated flag does
   not delay it, clearing the flag stops it, and 0 or notifications off gives no repeats
-- [ ] 5.3 Note in `protocol/bridge.md` that shell settings may silence, adjust or repeat the sound; verify it agrees with
+- [x] 5.3 Note in `protocol/bridge.md` that shell settings may silence, adjust or repeat the sound; verify it agrees with
   the `native-bridge` spec delta
 
 ## 6. Integration

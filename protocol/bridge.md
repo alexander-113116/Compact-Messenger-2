@@ -24,6 +24,7 @@ string. The page uses the first channel that exists:
 
 Play the system's notification sound once. `kind` is `message` (an incoming message) or `call` (a meeting invitation).
 The page has already applied the user's sound settings.
+A shell's own settings may also silence this sound, set its volume, or repeat it while the unread flag is on.
 
 ```json
 {"type": "sound", "kind": "message"}
