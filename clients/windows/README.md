@@ -2,7 +2,7 @@
 
 A Win32 + WebView2 shell for the web client. It is a standalone `.exe` for Windows 11: nothing is installed.
 **Built and tried on Windows, not yet fully tested.** To do: the unchecked tasks in
-[tasks.md](../../openspec/changes/add-windows-client/tasks.md) (after archiving, under `openspec/changes/archive/`),
+[tasks.md](../../openspec/changes/archive/2027-01-02-add-windows-client/tasks.md),
 including a missing WebView2 Runtime, 200% scaling and a machine without developer tools.
 
 ## Build

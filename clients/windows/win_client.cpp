@@ -1,4 +1,4 @@
-// Windows shell for the web client: see openspec/changes/add-windows-client. It writes no log.
+// Windows shell for the web client: see openspec/specs/windows-client. It writes no log.
 #define UNICODE
 #define _UNICODE
 #define NOMINMAX
