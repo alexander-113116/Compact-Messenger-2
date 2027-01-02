@@ -1,6 +1,61 @@
 # Spec Delta
 
+## ADDED Requirements
+
+### Requirement: Sender notice
+For each incoming message and meeting invitation, the page SHALL pass the shell the contact's name as shown in the
+contact list. It SHALL do so whatever the page's sound and notification settings are, and also for the chat that is on
+screen. Unread reminders, "account opened elsewhere" warnings and Sync-up requests SHALL NOT be sent.
+
+#### Scenario: Message arrives
+- **WHEN** a message arrives from a contact
+- **THEN** the shell receives that contact's name
+
+#### Scenario: Page sounds and notifications off
+- **WHEN** a message arrives and the page's message sound and desktop notifications are off
+- **THEN** the shell still receives the name
+
+#### Scenario: Plain browser
+- **WHEN** a message arrives and there is no bridge
+- **THEN** the page behaves as before
+
+### Requirement: Showing a sender notice
+A shell MAY show a desktop notification for a sender notice. It SHALL show the name as plain text, with no message text
+or picture, and SHALL NOT log the name.
+
+#### Scenario: Name with markup
+- **WHEN** a contact's name contains markup or control characters
+- **THEN** nothing in the name is run, opened or formatted
+
+#### Scenario: Shell without notifications
+- **WHEN** a shell that does not support sender notices receives one
+- **THEN** it does nothing and the page carries on
+
 ## MODIFIED Requirements
+
+### Requirement: One bridge for every shell
+All shells SHALL accept the same bridge. Messages SHALL go from the page to the shell only, carry only JSON-serialisable
+values and get no answer. The bridge SHALL offer only the notification sound, the unread flag and the sender notice.
+
+#### Scenario: A second platform
+- **WHEN** a shell for another platform implements the bridge
+- **THEN** the page works with it unchanged
+
+#### Scenario: Shell settings are out of reach
+- **WHEN** the page uses the bridge
+- **THEN** it has no way to read or change the server address or certificate checks
+
+### Requirement: Private data stays private
+The page SHALL pass through the bridge only the kind of sound, the state of the flag and, in a sender notice, the
+contact's name. It SHALL never pass message text, account ids, keys, passphrases or URLs.
+
+#### Scenario: Meeting invitation
+- **WHEN** the page requests the meeting sound
+- **THEN** the request says only that the sound is for a meeting
+
+#### Scenario: Sender notice
+- **WHEN** a message arrives
+- **THEN** the sender notice carries the contact's name and nothing else about the contact or the message
 
 ### Requirement: Sound without a text notification
 For a sound request, a shell SHALL play the system's notification sound and SHALL NOT show a popup or any other text. It

@@ -3,7 +3,7 @@
 ## Purpose
 
 The Windows shell: a standalone application that shows the web client in its own window, with native settings, a tray
-mode, an unread mark on its icon and a system notification sound.
+mode, an unread mark on its icon, a system notification sound and desktop notifications with the sender's name.
 
 ## ADDED Requirements
 
@@ -35,13 +35,13 @@ The window SHALL show the page of the configured server and no native controls a
 - **THEN** the settings dialog can still be opened
 
 ### Requirement: Settings dialog
-The application SHALL provide a settings dialog for the server address, allowing invalid certificates, native
-notifications, notification volume, repeat interval, tray mode and automatic retries. It SHALL open from the main
+The application SHALL provide a settings dialog for the server address, allowing invalid certificates, notification
+sound, desktop notifications, notification volume, repeat interval, tray mode and automatic retries. It SHALL open from the main
 window's title bar menu and from the tray icon's menu. Saved changes SHALL apply without a restart.
 
 #### Scenario: Defaults
 - **WHEN** no settings have been saved
-- **THEN** invalid certificates are allowed, notifications are on, the volume is 100%, the repeat interval is 0, tray
+- **THEN** invalid certificates are allowed, the notification sound and desktop notifications are on, the volume is 100%, the repeat interval is 0, tray
   mode is off and automatic retries are on
 
 #### Scenario: Cancel
@@ -62,8 +62,8 @@ The application SHALL accept only `http` and `https` server addresses, and SHALL
 
 #### Scenario: Another server
 - **WHEN** the user saves a different server address
-- **THEN** the application closes its meeting windows, loads the server, clears the unread mark and stops repeating the
-  sound
+- **THEN** the application closes its meeting windows, loads the server, clears the unread mark, removes its desktop
+  notification and stops repeating
 
 ### Requirement: Automatic retries
 While automatic retries are on and the main window could not load the server's page, the application SHALL try again
@@ -146,7 +146,7 @@ shortcut and the tray icon. An open window SHALL have a taskbar button in both m
 
 ### Requirement: Unread mark
 While the unread flag is set, the application SHALL show a mark on the taskbar button of the open main window and on the
-tray icon. It SHALL remove the mark when the flag is cleared. The mark SHALL NOT depend on the notification settings.
+tray icon. It SHALL remove the mark when the flag is cleared. The mark SHALL NOT depend on the sound or desktop notification settings.
 
 #### Scenario: Unread message
 - **WHEN** the page sets the unread flag
@@ -157,7 +157,7 @@ tray icon. It SHALL remove the mark when the flag is cleared. The mark SHALL NOT
 - **THEN** the icon shows no mark
 
 #### Scenario: Notifications off
-- **WHEN** native notifications are off and the page sets the unread flag
+- **WHEN** the notification sound and desktop notifications are off and the page sets the unread flag
 - **THEN** the icon shows the mark
 
 ### Requirement: Tray mode
@@ -178,7 +178,7 @@ exit.
 - **THEN** the application exits and no tray icon remains
 
 ### Requirement: Notification sound
-While native notifications are on, the application SHALL play the Windows notification sound for every sound request,
+While the notification sound is on, the application SHALL play the Windows notification sound for every sound request,
 for messages and meetings alike, whether the window is open, minimised or hidden. It SHALL NOT drop a request because
 the sound is already playing.
 
@@ -186,8 +186,8 @@ the sound is already playing.
 - **WHEN** a second request arrives while the sound is playing
 - **THEN** the sound is heard for the second request too
 
-#### Scenario: Notifications off
-- **WHEN** native notifications are off and a sound is requested
+#### Scenario: Sound off
+- **WHEN** the notification sound is off and a sound is requested
 - **THEN** the application plays nothing
 
 ### Requirement: Notification volume
@@ -199,7 +199,7 @@ system volume or the volume of the page's sounds.
 - **THEN** the shell's sound is quieter and the page's chime is as loud as before
 
 ### Requirement: Repeated sound
-With a repeat interval of 1–10,000 seconds and native notifications on, the application SHALL play the sound again after
+With a repeat interval of 1–10,000 seconds and the notification sound on, the application SHALL play the sound again after
 each interval while the unread flag is set. An interval of 0 SHALL mean no repeats. Other values SHALL NOT be accepted.
 
 #### Scenario: Unread message left alone
@@ -221,3 +221,63 @@ each interval while the unread flag is set. An interval of 0 SHALL mean no repea
 #### Scenario: Out of range
 - **WHEN** the user enters 10,001 or something that is not a whole number
 - **THEN** the dialog says so and keeps the saved interval
+
+### Requirement: Desktop notification
+While desktop notifications are on and the main window is not the active window, the application SHALL show a desktop
+notification with the sender's name for each sender notice, as Windows allows. The notification SHALL have no message
+text or picture and no sound of its own.
+
+#### Scenario: Window not active
+- **WHEN** a message arrives while the window is minimised, in the tray or behind another application
+- **THEN** a notification in the corner of the screen shows the sender's name
+
+#### Scenario: Window active
+- **WHEN** a message arrives while the main window is the active window
+- **THEN** no desktop notification is shown
+
+#### Scenario: Notifications off
+- **WHEN** desktop notifications are off and a message arrives
+- **THEN** no notification is shown, and the sound and unread mark work as before
+
+#### Scenario: Sound off
+- **WHEN** the notification sound is off and desktop notifications are on
+- **THEN** the notification is shown without a sound from the shell
+
+### Requirement: Opening from a notification
+Clicking the desktop notification SHALL show and activate the main window. It SHALL NOT change the chat the page shows.
+
+#### Scenario: Click
+- **WHEN** the user clicks the notification while the window is minimised or in the tray
+- **THEN** the window comes to the front with the page as it was
+
+### Requirement: Tray icon for notifications
+Out of tray mode, the application SHALL have a tray icon only while the unread flag is set or its desktop notification
+is on screen.
+
+#### Scenario: Unread in normal mode
+- **WHEN** tray mode is off and a message stays unread
+- **THEN** the tray shows the icon with the unread mark
+
+#### Scenario: Read in normal mode
+- **WHEN** tray mode is off and everything has been read
+- **THEN** the tray icon is gone
+
+### Requirement: Repeated notification
+With a repeat interval of 1–10,000 seconds and desktop notifications on, the application SHALL show the notification
+again after each interval while the unread flag is set and the main window is not active, with the latest sender's name.
+
+#### Scenario: Unread message left alone
+- **WHEN** the interval is 60 and a message stays unread
+- **THEN** the notification reappears every 60 seconds with the latest sender's name
+
+#### Scenario: Read
+- **WHEN** the page clears the unread flag
+- **THEN** the notification is removed and does not reappear
+
+#### Scenario: Notify once
+- **WHEN** the interval is 0
+- **THEN** each message shows the notification once
+
+#### Scenario: No sender yet
+- **WHEN** the unread flag is set and no sender notice has arrived since the application started
+- **THEN** no notification is shown
